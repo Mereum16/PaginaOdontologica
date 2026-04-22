@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advance Especialistas – Sistema de Gestión</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0b1f3a;--teal:#0f766e;--teal-bg:#f0fdfa;--teal-border:#99f6e4;
+  --gold:#b45309;--gold-bg:#fffbeb;--gold-border:#fde68a;
+  --red:#dc2626;--red-bg:#fef2f2;--red-border:#fecaca;
+  --green:#16a34a;--green-bg:#f0fdf4;--green-border:#bbf7d0;
+  --gray:#6b7280;--gray-bg:#f9fafb;--border:#e5e7eb;
+  --text:#111827;--text2:#6b7280;--white:#ffffff;
+  --radius:10px;--shadow:0 1px 4px rgba(0,0,0,.08)
+}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#f3f4f6;color:var(--text);font-size:14px}
+a{color:var(--teal);text-decoration:none}
+
+/* SIDEBAR */
+.layout{display:flex;min-height:100vh}
+.sidebar{width:220px;background:var(--navy);display:flex;flex-direction:column;flex-shrink:0;position:sticky;top:0;height:100vh}
+.sidebar-logo{padding:22px 20px 16px;border-bottom:1px solid rgba(255,255,255,.08)}
+.sidebar-logo h1{font-size:14px;font-weight:700;color:#fff;letter-spacing:.01em;line-height:1.3}
+.sidebar-logo p{font-size:11px;color:rgba(255,255,255,.4);margin-top:2px}
+.nav-group{padding:12px 0}
+.nav-label{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.3);padding:6px 20px 4px;font-weight:600}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 20px;cursor:pointer;color:rgba(255,255,255,.6);font-size:13px;font-weight:400;transition:background .15s,color .15s;border-left:2px solid transparent}
+.nav-item:hover{background:rgba(255,255,255,.06);color:rgba(255,255,255,.9)}
+.nav-item.active{background:rgba(15,118,110,.25);color:#5eead4;border-left-color:#5eead4}
+.nav-icon{font-size:15px;width:18px;text-align:center}
+
+/* MAIN */
+.main{flex:1;overflow:auto}
+.page{display:none;padding:28px 32px}
+.page.active{display:block}
+.page-header{margin-bottom:24px}
+.page-title{font-size:20px;font-weight:700;color:var(--text)}
+.page-sub{font-size:13px;color:var(--text2);margin-top:3px}
+
+/* CARDS */
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+.card-body{padding:20px}
+.card-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-title{font-size:14px;font-weight:600;color:var(--text)}
+
+/* STATS ROW */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+.stat-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow)}
+.stat-label{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;font-weight:600;margin-bottom:6px}
+.stat-val{font-size:26px;font-weight:700;color:var(--text);line-height:1}
+.stat-sub{font-size:11px;color:var(--text2);margin-top:4px}
+.stat-card.teal .stat-val{color:var(--teal)}
+.stat-card.gold .stat-val{color:var(--gold)}
+.stat-card.green .stat-val{color:var(--green)}
+.stat-card.red .stat-val{color:var(--red)}
+
+/* TABLE */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{background:var(--gray-bg);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text2);padding:10px 14px;text-align:left;border-bottom:1px solid var(--border)}
+tbody tr{border-bottom:1px solid var(--border);transition:background .1s}
+tbody tr:hover{background:#f9fafb}
+tbody td{padding:11px 14px;vertical-align:middle}
+tbody tr:last-child{border-bottom:none}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;border:none;transition:opacity .15s,background .15s}
+.btn:hover{opacity:.88}
+.btn-primary{background:var(--teal);color:#fff}
+.btn-danger{background:var(--red);color:#fff}
+.btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border)}
+.btn-ghost:hover{background:var(--gray-bg);opacity:1}
+.btn-sm{padding:5px 10px;font-size:12px;border-radius:6px}
+.btn-icon{padding:5px 8px;font-size:13px;border-radius:6px;background:transparent;border:1px solid var(--border);cursor:pointer;color:var(--text2);transition:background .15s}
+.btn-icon:hover{background:var(--gray-bg)}
+.btn-icon.del:hover{background:var(--red-bg);border-color:var(--red-border);color:var(--red)}
+
+/* FORM */
+.form-grid{display:grid;gap:14px}
+.form-grid-2{grid-template-columns:1fr 1fr}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-label{font-size:12px;font-weight:600;color:var(--text)}
+.form-input,.form-select{padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;color:var(--text);background:var(--white);outline:none;transition:border .15s;width:100%}
+.form-input:focus,.form-select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(15,118,110,.1)}
+.form-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:6px}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:999;display:none;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:var(--white);border-radius:14px;width:480px;max-width:95vw;box-shadow:0 8px 40px rgba(0,0,0,.2)}
+.modal-header{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-size:15px;font-weight:600}
+.modal-close{background:none;border:none;font-size:18px;cursor:pointer;color:var(--text2);padding:2px 6px;border-radius:6px}
+.modal-close:hover{background:var(--gray-bg)}
+.modal-body{padding:22px}
+.modal-footer{padding:14px 22px;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end}
+
+/* BADGE */
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:100px;font-size:11px;font-weight:600;letter-spacing:.03em}
+.badge-teal{background:var(--teal-bg);color:var(--teal);border:1px solid var(--teal-border)}
+.badge-gold{background:var(--gold-bg);color:var(--gold);border:1px solid var(--gold-border)}
+.badge-green{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border)}
+.badge-red{background:var(--red-bg);color:var(--red);border:1px solid var(--red-border)}
+
+/* LIQUIDACION */
+.liq-header{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;margin-bottom:20px}
+.liq-period{padding:10px 14px;border:1px solid var(--border);border-radius:8px;font-size:13px;background:var(--white)}
+.liq-result{background:var(--teal-bg);border:1px solid var(--teal-border);border-radius:var(--radius);padding:18px 22px;margin-bottom:20px;display:none}
+.liq-result.show{display:block}
+.liq-totals{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.liq-total-item{background:var(--white);border-radius:8px;padding:12px 16px;border:1px solid var(--teal-border)}
+.liq-total-label{font-size:11px;color:var(--teal);font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.liq-total-val{font-size:18px;font-weight:700;color:var(--text)}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:#1f2937;color:#fff;padding:12px 18px;border-radius:10px;font-size:13px;font-weight:500;z-index:9999;opacity:0;transform:translateY(8px);transition:all .25s;pointer-events:none}
+.toast.show{opacity:1;transform:none}
+
+/* ALERT */
+.alert{padding:12px 16px;border-radius:8px;font-size:13px;margin-bottom:16px}
+.alert-info{background:var(--teal-bg);border:1px solid var(--teal-border);color:var(--teal)}
+
+/* EMPTY STATE */
+.empty{text-align:center;padding:48px 20px;color:var(--text2)}
+.empty-icon{font-size:36px;margin-bottom:10px}
+.empty-text{font-size:14px;font-weight:500;color:var(--text);margin-bottom:4px}
+.empty-sub{font-size:13px}
+
+/* DIVIDER */
+.divider{height:1px;background:var(--border);margin:16px 0}
+.section-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:12px}
+
+@media(max-width:720px){
+  .sidebar{display:none}
+  .stats-row{grid-template-columns:1fr 1fr}
+  .page{padding:18px 16px}
+  .form-grid-2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="layout">
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <h1>Advance Especialistas</h1>
+    <p>Sistema de Gestión</p>
+  </div>
+  <div class="nav-group">
+    <div class="nav-label">Principal</div>
+    <div class="nav-item active" onclick="go('dashboard')"><span class="nav-icon">⊞</span>Dashboard</div>
+  </div>
+  <div class="nav-group">
+    <div class="nav-label">Administración</div>
+    <div class="nav-item" onclick="go('especialistas')"><span class="nav-icon">👤</span>Especialistas</div>
+    <div class="nav-item" onclick="go('procedimientos')"><span class="nav-icon">🦷</span>Procedimientos</div>
+    <div class="nav-item" onclick="go('registros')"><span class="nav-icon">📋</span>Registros de servicios</div>
+  </div>
+  <div class="nav-group">
+    <div class="nav-label">Financiero</div>
+    <div class="nav-item" onclick="go('liquidacion')"><span class="nav-icon">💰</span>Liquidación</div>
+  </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+<!-- DASHBOARD -->
+<div class="page active" id="page-dashboard">
+  <div class="page-header">
+    <div class="page-title">Dashboard</div>
+    <div class="page-sub">Resumen general del centro odontológico</div>
+  </div>
+  <div class="stats-row" id="dash-stats"></div>
+  <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:18px">
+    <div class="card">
+      <div class="card-header"><span class="card-title">Últimos registros de servicios</span></div>
+      <div class="card-body" style="padding:0">
+        <div class="table-wrap">
+          <table id="dash-table">
+            <thead><tr><th>Especialista</th><th>Procedimiento</th><th>Valor</th><th>Fecha</th></tr></thead>
+            <tbody id="dash-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">Especialistas activos</span></div>
+      <div class="card-body" id="dash-esp-list" style="padding:12px 0"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ESPECIALISTAS -->
+<div class="page" id="page-especialistas">
+  <div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between">
+    <div>
+      <div class="page-title">Especialistas</div>
+      <div class="page-sub">Gestión del equipo médico del centro</div>
+    </div>
+    <button class="btn btn-primary" onclick="openModal('esp')">+ Agregar especialista</button>
+  </div>
+  <div class="card">
+    <div class="card-body" style="padding:0">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Nombre</th><th>Especialidad</th><th>Teléfono</th><th>Estado</th><th>Acciones</th></tr></thead>
+          <tbody id="esp-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PROCEDIMIENTOS -->
+<div class="page" id="page-procedimientos">
+  <div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between">
+    <div>
+      <div class="page-title">Procedimientos</div>
+      <div class="page-sub">Catálogo de procedimientos y porcentajes de honorarios</div>
+    </div>
+    <button class="btn btn-primary" onclick="openModal('proc')">+ Agregar procedimiento</button>
+  </div>
+  <div class="alert alert-info">Los porcentajes de honorarios se aplican al valor del procedimiento para calcular la liquidación de cada especialista.</div>
+  <div class="card">
+    <div class="card-body" style="padding:0">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Procedimiento</th><th>Descripción</th><th>Valor base</th><th>% Honorario</th><th>Honorario aprox.</th><th>Acciones</th></tr></thead>
+          <tbody id="proc-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- REGISTROS -->
+<div class="page" id="page-registros">
+  <div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between">
+    <div>
+      <div class="page-title">Registros de servicios</div>
+      <div class="page-sub">Historial de procedimientos realizados por especialista</div>
+    </div>
+    <button class="btn btn-primary" onclick="openModal('reg')">+ Registrar servicio</button>
+  </div>
+  <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap">
+    <select class="form-select" id="filter-esp" style="width:200px" onchange="renderRegistros()">
+      <option value="">Todos los especialistas</option>
+    </select>
+    <select class="form-select" id="filter-periodo" style="width:180px" onchange="renderRegistros()">
+      <option value="">Todos los períodos</option>
+    </select>
+  </div>
+  <div class="card">
+    <div class="card-body" style="padding:0">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Fecha</th><th>Especialista</th><th>Procedimiento</th><th>Paciente</th><th>Valor</th><th>Honorario</th><th>Acciones</th></tr></thead>
+          <tbody id="reg-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LIQUIDACION -->
+<div class="page" id="page-liquidacion">
+  <div class="page-header">
+    <div class="page-title">Liquidación quincenal</div>
+    <div class="page-sub">Cálculo automático de honorarios por período</div>
+  </div>
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-body">
+      <div class="section-title">Seleccionar período de liquidación</div>
+      <div class="liq-header">
+        <div class="form-group" style="flex:0 0 auto">
+          <label class="form-label">Período</label>
+          <select class="form-select" id="liq-periodo" style="width:200px">
+            <option value="">— Seleccionar —</option>
+          </select>
+        </div>
+        <div class="form-group" style="flex:0 0 auto">
+          <label class="form-label">Especialista</label>
+          <select class="form-select" id="liq-esp" style="width:200px">
+            <option value="">Todos</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" onclick="calcularLiquidacion()">Calcular liquidación</button>
+      </div>
+    </div>
+  </div>
+  <div class="liq-result" id="liq-result">
+    <div style="font-size:13px;font-weight:600;color:var(--teal);margin-bottom:14px" id="liq-result-title"></div>
+    <div class="liq-totals" id="liq-totals"></div>
+    <div class="divider"></div>
+    <div class="section-title">Detalle por especialista</div>
+    <div class="card" style="margin-top:8px">
+      <div class="card-body" style="padding:0">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Especialista</th><th>Procedimientos</th><th>Total facturado</th><th>% Promedio</th><th>Total honorario</th></tr></thead>
+            <tbody id="liq-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+</div>
+
+<!-- MODAL ESPECIALISTA -->
+<div class="modal-overlay" id="modal-esp">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-esp-title">Agregar especialista</span>
+      <button class="modal-close" onclick="closeModal('esp')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid form-grid-2">
+        <div class="form-group" style="grid-column:1/-1">
+          <label class="form-label">Nombre completo *</label>
+          <input class="form-input" id="esp-nombre" placeholder="Ej: Dra. María López">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Especialidad *</label>
+          <select class="form-select" id="esp-especialidad">
+            <option value="">Seleccionar...</option>
+            <option>Ortodoncia</option>
+            <option>Odontología general</option>
+            <option>Higiene oral</option>
+            <option>Endodoncia</option>
+            <option>Cirugía oral</option>
+            <option>Odontopediatría</option>
+            <option>Periodoncia</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Teléfono</label>
+          <input class="form-input" id="esp-telefono" placeholder="3001234567">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Correo electrónico</label>
+          <input class="form-input" id="esp-correo" type="email" placeholder="doctor@correo.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Estado</label>
+          <select class="form-select" id="esp-estado">
+            <option value="activo">Activo</option>
+            <option value="inactivo">Inactivo</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('esp')">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarEspecialista()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PROCEDIMIENTO -->
+<div class="modal-overlay" id="modal-proc">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-proc-title">Agregar procedimiento</span>
+      <button class="modal-close" onclick="closeModal('proc')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid form-grid-2">
+        <div class="form-group" style="grid-column:1/-1">
+          <label class="form-label">Nombre del procedimiento *</label>
+          <input class="form-input" id="proc-nombre" placeholder="Ej: Extracción simple">
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label class="form-label">Descripción</label>
+          <input class="form-input" id="proc-desc" placeholder="Descripción breve...">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Valor base (COP) *</label>
+          <input class="form-input" id="proc-valor" type="number" min="0" placeholder="80000">
+        </div>
+        <div class="form-group">
+          <label class="form-label">% de honorario para especialista *</label>
+          <input class="form-input" id="proc-pct" type="number" min="0" max="100" placeholder="35">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('proc')">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarProcedimiento()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL REGISTRO -->
+<div class="modal-overlay" id="modal-reg">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Registrar servicio realizado</span>
+      <button class="modal-close" onclick="closeModal('reg')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid form-grid-2">
+        <div class="form-group">
+          <label class="form-label">Fecha *</label>
+          <input class="form-input" id="reg-fecha" type="date">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Paciente *</label>
+          <input class="form-input" id="reg-paciente" placeholder="Nombre del paciente">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Especialista *</label>
+          <select class="form-select" id="reg-esp" onchange="actualizarProcedimientos()">
+            <option value="">Seleccionar...</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Procedimiento *</label>
+          <select class="form-select" id="reg-proc" onchange="calcularHonorarioPreview()">
+            <option value="">Seleccionar...</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Valor cobrado (COP) *</label>
+          <input class="form-input" id="reg-valor" type="number" min="0" oninput="calcularHonorarioPreview()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Honorario calculado</label>
+          <input class="form-input" id="reg-honorario" readonly style="background:#f9fafb;font-weight:600;color:var(--teal)">
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label class="form-label">Notas (opcional)</label>
+          <input class="form-input" id="reg-notas" placeholder="Observaciones del servicio...">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('reg')">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarRegistro()">Guardar registro</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EDITAR ESP -->
+<div class="modal-overlay" id="modal-edit-esp">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Editar especialista</span>
+      <button class="modal-close" onclick="closeModal('edit-esp')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid form-grid-2">
+        <input type="hidden" id="edit-esp-id">
+        <div class="form-group" style="grid-column:1/-1">
+          <label class="form-label">Nombre completo *</label>
+          <input class="form-input" id="edit-esp-nombre">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Especialidad *</label>
+          <select class="form-select" id="edit-esp-especialidad">
+            <option>Ortodoncia</option><option>Odontología general</option>
+            <option>Higiene oral</option><option>Endodoncia</option>
+            <option>Cirugía oral</option><option>Odontopediatría</option><option>Periodoncia</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Teléfono</label>
+          <input class="form-input" id="edit-esp-telefono">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Correo electrónico</label>
+          <input class="form-input" id="edit-esp-correo" type="email">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Estado</label>
+          <select class="form-select" id="edit-esp-estado">
+            <option value="activo">Activo</option><option value="inactivo">Inactivo</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('edit-esp')">Cancelar</button>
+      <button class="btn btn-primary" onclick="actualizarEspecialista()">Actualizar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EDITAR PROC -->
+<div class="modal-overlay" id="modal-edit-proc">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Editar procedimiento</span>
+      <button class="modal-close" onclick="closeModal('edit-proc')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid form-grid-2">
+        <input type="hidden" id="edit-proc-id">
+        <div class="form-group" style="grid-column:1/-1">
+          <label class="form-label">Nombre del procedimiento *</label>
+          <input class="form-input" id="edit-proc-nombre">
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label class="form-label">Descripción</label>
+          <input class="form-input" id="edit-proc-desc">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Valor base (COP) *</label>
+          <input class="form-input" id="edit-proc-valor" type="number">
+        </div>
+        <div class="form-group">
+          <label class="form-label">% de honorario *</label>
+          <input class="form-input" id="edit-proc-pct" type="number" min="0" max="100">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('edit-proc')">Cancelar</button>
+      <button class="btn btn-primary" onclick="actualizarProcedimiento()">Actualizar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let especialistas=[], procedimientos=[], registros=[], nextId=1;
+
+function uid(){return nextId++}
+
+function seed(){
+  especialistas=[
+    {id:uid(),nombre:"Dra. Laura Martínez",especialidad:"Ortodoncia",telefono:"3001112233",correo:"laura@advance.co",estado:"activo"},
+    {id:uid(),nombre:"Dr. Andrés Pérez",especialidad:"Odontología general",telefono:"3014445566",correo:"andres@advance.co",estado:"activo"},
+    {id:uid(),nombre:"Dra. Carolina Ríos",especialidad:"Higiene oral",telefono:"3027778899",correo:"carolina@advance.co",estado:"activo"},
+    {id:uid(),nombre:"Dr. Felipe Gómez",especialidad:"Endodoncia",telefono:"3030001122",correo:"felipe@advance.co",estado:"activo"},
+    {id:uid(),nombre:"Dra. Valentina Cruz",especialidad:"Cirugía oral",telefono:"3043334455",correo:"valentina@advance.co",estado:"activo"},
+  ];
+  procedimientos=[
+    {id:uid(),nombre:"Valoración odontológica",desc:"Revisión inicial del paciente",valor:60000,pct:40},
+    {id:uid(),nombre:"Control de ortodoncia",desc:"Ajuste mensual de brackets",valor:120000,pct:35},
+    {id:uid(),nombre:"Limpieza dental",desc:"Higiene oral profesional",valor:80000,pct:30},
+    {id:uid(),nombre:"Extracción simple",desc:"Extracción de pieza dental",valor:150000,pct:45},
+    {id:uid(),nombre:"Endodoncia uniradicular",desc:"Tratamiento de conducto",valor:350000,pct:50},
+    {id:uid(),nombre:"Resina fotopolimerizable",desc:"Restauración estética",valor:130000,pct:40},
+  ];
+  const hoy=new Date();
+  const periodos=[
+    {y:hoy.getFullYear(),m:hoy.getMonth(),q:1},
+    {y:hoy.getFullYear(),m:hoy.getMonth(),q:2},
+    {y:hoy.getFullYear(),m:hoy.getMonth()-1<0?11:hoy.getMonth()-1,q:1},
+    {y:hoy.getFullYear(),m:hoy.getMonth()-1<0?11:hoy.getMonth()-1,q:2},
+  ];
+  const pacientes=["Carlos Díaz","María García","Luis Torres","Ana Herrera","Sofía Mendez","Julián Pardo","Isabella Ruiz","Tomás Vargas","Camila Ramos","Esteban Mora"];
+  for(let i=0;i<22;i++){
+    const p=periodos[Math.floor(Math.random()*periodos.length)];
+    const day=p.q===1?Math.floor(Math.random()*15)+1:Math.floor(Math.random()*14)+16;
+    const mes=p.m;
+    const fecha=new Date(p.y,mes,day);
+    const esp=especialistas[Math.floor(Math.random()*especialistas.length)];
+    const proc=procedimientos[Math.floor(Math.random()*procedimientos.length)];
+    const valor=proc.valor+(Math.floor(Math.random()*3)-1)*10000;
+    registros.push({id:uid(),fecha:fmtDate(fecha),paciente:pacientes[Math.floor(Math.random()*pacientes.length)],espId:esp.id,procId:proc.id,valor:valor,honorario:Math.round(valor*proc.pct/100),notas:""});
+  }
+}
+
+function fmtDate(d){
+  const dd=String(d.getDate()).padStart(2,'0');
+  const mm=String(d.getMonth()+1).padStart(2,'0');
+  return d.getFullYear()+'-'+mm+'-'+dd;
+}
+
+function fmtMoney(n){return'$'+Math.round(n).toLocaleString('es-CO')}
+
+function getPeriodoLabel(dateStr){
+  const d=new Date(dateStr+'T00:00:00');
+  const meses=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  const q=d.getDate()<=15?'1ª quincena':'2ª quincena';
+  return q+' '+meses[d.getMonth()]+' '+d.getFullYear();
+}
+
+function getPeriodoKey(dateStr){
+  const d=new Date(dateStr+'T00:00:00');
+  const q=d.getDate()<=15?'Q1':'Q2';
+  return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+q;
+}
+
+function getEsp(id){return especialistas.find(e=>e.id===id)}
+function getProc(id){return procedimientos.find(p=>p.id===id)}
+
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2400);
+}
+
+function go(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if(page==='dashboard')renderDashboard();
+  if(page==='especialistas')renderEspecialistas();
+  if(page==='procedimientos')renderProcedimientos();
+  if(page==='registros'){populateFilters();renderRegistros();}
+  if(page==='liquidacion')setupLiquidacion();
+}
+
+function openModal(id){document.getElementById('modal-'+id).classList.add('open')}
+function closeModal(id){document.getElementById('modal-'+id).classList.remove('open')}
+
+/* ── DASHBOARD ── */
+function renderDashboard(){
+  const totalReg=registros.length;
+  const totalFact=registros.reduce((s,r)=>s+r.valor,0);
+  const totalHon=registros.reduce((s,r)=>s+r.honorario,0);
+  const espActivos=especialistas.filter(e=>e.estado==='activo').length;
+
+  document.getElementById('dash-stats').innerHTML=`
+    <div class="stat-card teal"><div class="stat-label">Especialistas activos</div><div class="stat-val">${espActivos}</div><div class="stat-sub">de ${especialistas.length} en total</div></div>
+    <div class="stat-card gold"><div class="stat-label">Procedimientos registrados</div><div class="stat-val">${procedimientos.length}</div><div class="stat-sub">en el catálogo</div></div>
+    <div class="stat-card green"><div class="stat-label">Total facturado</div><div class="stat-val" style="font-size:18px">${fmtMoney(totalFact)}</div><div class="stat-sub">${totalReg} servicios</div></div>
+    <div class="stat-card"><div class="stat-label">Total honorarios</div><div class="stat-val" style="font-size:18px">${fmtMoney(totalHon)}</div><div class="stat-sub">a liquidar</div></div>
+  `;
+
+  const recientes=[...registros].sort((a,b)=>b.fecha.localeCompare(a.fecha)).slice(0,6);
+  const tbody=document.getElementById('dash-tbody');
+  if(!recientes.length){tbody.innerHTML=`<tr><td colspan="4" style="text-align:center;padding:32px;color:var(--text2)">Sin registros</td></tr>`;return;}
+  tbody.innerHTML=recientes.map(r=>{
+    const e=getEsp(r.espId),p=getProc(r.procId);
+    return`<tr><td>${e?e.nombre.split(' ').slice(0,2).join(' '):'—'}</td><td>${p?p.nombre:'—'}</td><td style="color:var(--green);font-weight:600">${fmtMoney(r.valor)}</td><td>${r.fecha}</td></tr>`;
+  }).join('');
+
+  const espList=document.getElementById('dash-esp-list');
+  espList.innerHTML=especialistas.filter(e=>e.estado==='activo').map(e=>`
+    <div style="display:flex;align-items:center;gap:12px;padding:10px 18px;border-bottom:1px solid var(--border)">
+      <div style="width:34px;height:34px;border-radius:50%;background:var(--teal-bg);border:1px solid var(--teal-border);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--teal);flex-shrink:0">${e.nombre.split(' ').filter(w=>w[0]===w[0].toUpperCase()).slice(0,2).map(w=>w[0]).join('')}</div>
+      <div><div style="font-size:13px;font-weight:500">${e.nombre}</div><div style="font-size:11px;color:var(--text2)">${e.especialidad}</div></div>
+    </div>`).join('');
+}
+
+/* ── ESPECIALISTAS ── */
+function renderEspecialistas(){
+  const tbody=document.getElementById('esp-tbody');
+  if(!especialistas.length){tbody.innerHTML=`<tr><td colspan="5" style="text-align:center;padding:40px;color:var(--text2)">No hay especialistas registrados</td></tr>`;return;}
+  tbody.innerHTML=especialistas.map(e=>`
+    <tr>
+      <td><div style="font-weight:500">${e.nombre}</div></td>
+      <td><span class="badge badge-teal">${e.especialidad}</span></td>
+      <td style="color:var(--text2)">${e.telefono||'—'}</td>
+      <td><span class="badge ${e.estado==='activo'?'badge-green':'badge-red'}">${e.estado}</span></td>
+      <td>
+        <div style="display:flex;gap:6px">
+          <button class="btn-icon" onclick="editarEspecialista(${e.id})" title="Editar">✏️</button>
+          <button class="btn-icon del" onclick="eliminarEspecialista(${e.id})" title="Eliminar">🗑️</button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+function guardarEspecialista(){
+  const nombre=document.getElementById('esp-nombre').value.trim();
+  const especialidad=document.getElementById('esp-especialidad').value;
+  if(!nombre||!especialidad){toast('⚠ Complete los campos obligatorios');return;}
+  especialistas.push({id:uid(),nombre,especialidad,telefono:document.getElementById('esp-telefono').value.trim(),correo:document.getElementById('esp-correo').value.trim(),estado:document.getElementById('esp-estado').value});
+  closeModal('esp');
+  ['esp-nombre','esp-telefono','esp-correo'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('esp-especialidad').value='';
+  renderEspecialistas();
+  toast('✓ Especialista agregado');
+}
+
+function editarEspecialista(id){
+  const e=getEsp(id);if(!e)return;
+  document.getElementById('edit-esp-id').value=id;
+  document.getElementById('edit-esp-nombre').value=e.nombre;
+  document.getElementById('edit-esp-especialidad').value=e.especialidad;
+  document.getElementById('edit-esp-telefono').value=e.telefono;
+  document.getElementById('edit-esp-correo').value=e.correo;
+  document.getElementById('edit-esp-estado').value=e.estado;
+  openModal('edit-esp');
+}
+
+function actualizarEspecialista(){
+  const id=parseInt(document.getElementById('edit-esp-id').value);
+  const nombre=document.getElementById('edit-esp-nombre').value.trim();
+  const especialidad=document.getElementById('edit-esp-especialidad').value;
+  if(!nombre||!especialidad){toast('⚠ Complete los campos obligatorios');return;}
+  const e=getEsp(id);if(!e)return;
+  e.nombre=nombre;e.especialidad=especialidad;
+  e.telefono=document.getElementById('edit-esp-telefono').value.trim();
+  e.correo=document.getElementById('edit-esp-correo').value.trim();
+  e.estado=document.getElementById('edit-esp-estado').value;
+  closeModal('edit-esp');renderEspecialistas();toast('✓ Especialista actualizado');
+}
+
+function eliminarEspecialista(id){
+  if(!confirm('¿Eliminar este especialista? Los registros asociados quedarán sin referencia.'))return;
+  especialistas=especialistas.filter(e=>e.id!==id);
+  renderEspecialistas();toast('Especialista eliminado');
+}
+
+/* ── PROCEDIMIENTOS ── */
+function renderProcedimientos(){
+  const tbody=document.getElementById('proc-tbody');
+  if(!procedimientos.length){tbody.innerHTML=`<tr><td colspan="6" style="text-align:center;padding:40px;color:var(--text2)">No hay procedimientos registrados</td></tr>`;return;}
+  tbody.innerHTML=procedimientos.map(p=>`
+    <tr>
+      <td><div style="font-weight:500">${p.nombre}</div></td>
+      <td style="color:var(--text2);max-width:220px">${p.desc||'—'}</td>
+      <td style="font-weight:500">${fmtMoney(p.valor)}</td>
+      <td><span class="badge badge-gold">${p.pct}%</span></td>
+      <td style="color:var(--teal);font-weight:600">${fmtMoney(p.valor*p.pct/100)}</td>
+      <td>
+        <div style="display:flex;gap:6px">
+          <button class="btn-icon" onclick="editarProcedimiento(${p.id})" title="Editar">✏️</button>
+          <button class="btn-icon del" onclick="eliminarProcedimiento(${p.id})" title="Eliminar">🗑️</button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+function guardarProcedimiento(){
+  const nombre=document.getElementById('proc-nombre').value.trim();
+  const valor=parseFloat(document.getElementById('proc-valor').value);
+  const pct=parseFloat(document.getElementById('proc-pct').value);
+  if(!nombre||isNaN(valor)||isNaN(pct)){toast('⚠ Complete todos los campos obligatorios');return;}
+  procedimientos.push({id:uid(),nombre,desc:document.getElementById('proc-desc').value.trim(),valor,pct});
+  closeModal('proc');
+  ['proc-nombre','proc-desc','proc-valor','proc-pct'].forEach(id=>document.getElementById(id).value='');
+  renderProcedimientos();toast('✓ Procedimiento agregado');
+}
+
+function editarProcedimiento(id){
+  const p=getProc(id);if(!p)return;
+  document.getElementById('edit-proc-id').value=id;
+  document.getElementById('edit-proc-nombre').value=p.nombre;
+  document.getElementById('edit-proc-desc').value=p.desc;
+  document.getElementById('edit-proc-valor').value=p.valor;
+  document.getElementById('edit-proc-pct').value=p.pct;
+  openModal('edit-proc');
+}
+
+function actualizarProcedimiento(){
+  const id=parseInt(document.getElementById('edit-proc-id').value);
+  const nombre=document.getElementById('edit-proc-nombre').value.trim();
+  const valor=parseFloat(document.getElementById('edit-proc-valor').value);
+  const pct=parseFloat(document.getElementById('edit-proc-pct').value);
+  if(!nombre||isNaN(valor)||isNaN(pct)){toast('⚠ Complete todos los campos');return;}
+  const p=getProc(id);if(!p)return;
+  p.nombre=nombre;p.desc=document.getElementById('edit-proc-desc').value.trim();p.valor=valor;p.pct=pct;
+  closeModal('edit-proc');renderProcedimientos();toast('✓ Procedimiento actualizado');
+}
+
+function eliminarProcedimiento(id){
+  if(!confirm('¿Eliminar este procedimiento?'))return;
+  procedimientos=procedimientos.filter(p=>p.id!==id);
+  renderProcedimientos();toast('Procedimiento eliminado');
+}
+
+/* ── REGISTROS ── */
+function populateFilters(){
+  const fEsp=document.getElementById('filter-esp');
+  const cur=fEsp.value;
+  fEsp.innerHTML='<option value="">Todos los especialistas</option>'+especialistas.map(e=>`<option value="${e.id}">${e.nombre}</option>`).join('');
+  fEsp.value=cur;
+
+  const periodos=[...new Set(registros.map(r=>getPeriodoKey(r.fecha)))].sort().reverse();
+  const fPer=document.getElementById('filter-periodo');
+  const curP=fPer.value;
+  fPer.innerHTML='<option value="">Todos los períodos</option>'+periodos.map(k=>`<option value="${k}">${getPeriodoLabel(registros.find(r=>getPeriodoKey(r.fecha)===k).fecha)}</option>`).join('');
+  fPer.value=curP;
+}
+
+function renderRegistros(){
+  const espF=document.getElementById('filter-esp').value;
+  const perF=document.getElementById('filter-periodo').value;
+  let data=[...registros].sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  if(espF)data=data.filter(r=>r.espId===parseInt(espF));
+  if(perF)data=data.filter(r=>getPeriodoKey(r.fecha)===perF);
+  const tbody=document.getElementById('reg-tbody');
+  if(!data.length){tbody.innerHTML=`<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--text2)">No hay registros con estos filtros</td></tr>`;return;}
+  tbody.innerHTML=data.map(r=>{
+    const e=getEsp(r.espId),p=getProc(r.procId);
+    return`<tr>
+      <td style="color:var(--text2)">${r.fecha}</td>
+      <td><div style="font-weight:500">${e?e.nombre.split(' ').slice(0,2).join(' '):'—'}</div></td>
+      <td>${p?p.nombre:'—'}</td>
+      <td>${r.paciente}</td>
+      <td style="font-weight:500">${fmtMoney(r.valor)}</td>
+      <td style="color:var(--teal);font-weight:600">${fmtMoney(r.honorario)}</td>
+      <td><button class="btn-icon del" onclick="eliminarRegistro(${r.id})" title="Eliminar">🗑️</button></td>
+    </tr>`;
+  }).join('');
+
+  // populate modal selects
+  document.getElementById('reg-esp').innerHTML='<option value="">Seleccionar...</option>'+especialistas.filter(e=>e.estado==='activo').map(e=>`<option value="${e.id}">${e.nombre}</option>`).join('');
+}
+
+function actualizarProcedimientos(){
+  document.getElementById('reg-proc').innerHTML='<option value="">Seleccionar...</option>'+procedimientos.map(p=>`<option value="${p.id}">${p.nombre} (${p.pct}%)</option>`).join('');
+  document.getElementById('reg-honorario').value='';
+}
+
+function calcularHonorarioPreview(){
+  const procId=parseInt(document.getElementById('reg-proc').value);
+  const valor=parseFloat(document.getElementById('reg-valor').value)||0;
+  const p=getProc(procId);
+  if(p&&valor>0)document.getElementById('reg-honorario').value=fmtMoney(Math.round(valor*p.pct/100));
+  else document.getElementById('reg-honorario').value='';
+}
+
+function guardarRegistro(){
+  const fecha=document.getElementById('reg-fecha').value;
+  const paciente=document.getElementById('reg-paciente').value.trim();
+  const espId=parseInt(document.getElementById('reg-esp').value);
+  const procId=parseInt(document.getElementById('reg-proc').value);
+  const valor=parseFloat(document.getElementById('reg-valor').value);
+  if(!fecha||!paciente||isNaN(espId)||isNaN(procId)||isNaN(valor)||valor<=0){toast('⚠ Complete todos los campos obligatorios');return;}
+  const p=getProc(procId);
+  registros.push({id:uid(),fecha,paciente,espId,procId,valor,honorario:Math.round(valor*p.pct/100),notas:document.getElementById('reg-notas').value.trim()});
+  closeModal('reg');
+  ['reg-fecha','reg-paciente','reg-valor','reg-notas','reg-honorario'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('reg-esp').value='';
+  document.getElementById('reg-proc').innerHTML='<option value="">Seleccionar...</option>';
+  populateFilters();renderRegistros();toast('✓ Servicio registrado');
+}
+
+function eliminarRegistro(id){
+  if(!confirm('¿Eliminar este registro?'))return;
+  registros=registros.filter(r=>r.id!==id);
+  renderRegistros();toast('Registro eliminado');
+}
+
+/* ── LIQUIDACION ── */
+function setupLiquidacion(){
+  const periodos=[...new Set(registros.map(r=>getPeriodoKey(r.fecha)))].sort().reverse();
+  const selP=document.getElementById('liq-periodo');
+  selP.innerHTML='<option value="">— Seleccionar —</option>'+periodos.map(k=>`<option value="${k}">${getPeriodoLabel(registros.find(r=>getPeriodoKey(r.fecha)===k).fecha)}</option>`).join('');
+  const selE=document.getElementById('liq-esp');
+  selE.innerHTML='<option value="">Todos</option>'+especialistas.filter(e=>e.estado==='activo').map(e=>`<option value="${e.id}">${e.nombre}</option>`).join('');
+  document.getElementById('liq-result').classList.remove('show');
+}
+
+function calcularLiquidacion(){
+  const periodoKey=document.getElementById('liq-periodo').value;
+  const espId=document.getElementById('liq-esp').value;
+  if(!periodoKey){toast('⚠ Seleccione un período');return;}
+
+  let data=registros.filter(r=>getPeriodoKey(r.fecha)===periodoKey);
+  if(espId)data=data.filter(r=>r.espId===parseInt(espId));
+
+  const periodoLabel=getPeriodoLabel(data[0]?.fecha||new Date().toISOString().slice(0,10));
+  const totalFact=data.reduce((s,r)=>s+r.valor,0);
+  const totalHon=data.reduce((s,r)=>s+r.honorario,0);
+
+  document.getElementById('liq-result-title').textContent='Liquidación: '+periodoLabel+(espId?' – '+getEsp(parseInt(espId))?.nombre:'');
+  document.getElementById('liq-totals').innerHTML=`
+    <div class="liq-total-item"><div class="liq-total-label">Servicios realizados</div><div class="liq-total-val">${data.length}</div></div>
+    <div class="liq-total-item"><div class="liq-total-label">Total facturado</div><div class="liq-total-val">${fmtMoney(totalFact)}</div></div>
+    <div class="liq-total-item"><div class="liq-total-label">Total a pagar en honorarios</div><div class="liq-total-val" style="color:var(--teal)">${fmtMoney(totalHon)}</div></div>
+  `;
+
+  // group by especialista
+  const byEsp={};
+  data.forEach(r=>{
+    if(!byEsp[r.espId])byEsp[r.espId]={count:0,fact:0,hon:0,pcts:[]};
+    byEsp[r.espId].count++;
+    byEsp[r.espId].fact+=r.valor;
+    byEsp[r.espId].hon+=r.honorario;
+    const p=getProc(r.procId);
+    if(p)byEsp[r.espId].pcts.push(p.pct);
+  });
+
+  const tbody=document.getElementById('liq-tbody');
+  const rows=Object.entries(byEsp).map(([id,d])=>{
+    const e=getEsp(parseInt(id));
+    const avgPct=d.pcts.length?Math.round(d.pcts.reduce((a,b)=>a+b,0)/d.pcts.length):0;
+    return`<tr>
+      <td><div style="font-weight:500">${e?e.nombre:'—'}</div><div style="font-size:11px;color:var(--text2)">${e?e.especialidad:''}</div></td>
+      <td style="text-align:center">${d.count}</td>
+      <td style="font-weight:500">${fmtMoney(d.fact)}</td>
+      <td style="text-align:center"><span class="badge badge-gold">${avgPct}%</span></td>
+      <td style="color:var(--teal);font-weight:700;font-size:15px">${fmtMoney(d.hon)}</td>
+    </tr>`;
+  });
+  tbody.innerHTML=rows.length?rows.join(''):`<tr><td colspan="5" style="text-align:center;padding:32px;color:var(--text2)">Sin registros para este período</td></tr>`;
+  document.getElementById('liq-result').classList.add('show');
+}
+
+/* INIT */
+seed();
+document.getElementById('reg-fecha').value=fmtDate(new Date());
+renderDashboard();
+</script>
+</body>
+</html>
